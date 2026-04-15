@@ -1,17 +1,30 @@
 {
   "name": "nodejs123",
   "version": "1.0.0",
-  "description": "",
+  "description": "1. `npm install` 2. Create `.env` with `MONGODB_URI=your_mongo_uri` 3. `npm start` (runs on port 3000 or $PORT)",
+  "keywords": [],
+  "homepage": "https://github.com/Mantirath/banking-backend#readme",
+  "bugs": {
+    "url": "https://github.com/Mantirath/banking-backend/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mantirath/banking-backend.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "nodemon src/model/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "mongoose": "^9.3.3"
+  },
+  "devDependencies": {
     "nodemon": "^3.1.14"
   }
 }
