@@ -1,12 +1,19 @@
 const userModel = require('../model/user.model');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const { body, validationResult } = require('express-validator');
 
-exports.register = async (req, res) => {
+exports.register = [
+  body('username').trim().notEmpty().withMessage('Username required'),
+  body('email').isEmail().normalizeEmail().withMessage('Valid email required'),
+  body('password').isLength({ min: 6 }).withMessage('Password min 6 chars')
+], async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+    }
     try {
         const { username, email, password } = req.body;
-        if (!username || !email || !password) {
-            return res.status(400).json({ message: 'Missing required fields' });
-        }
         const existingUser = await userModel.findOne({ email });
         if (existingUser) {
             return res.status(400).json({ message: 'Email already in use' });
@@ -15,18 +22,23 @@ exports.register = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, salt);
         const newUser = new userModel({ username, email, password: hashedPassword });
         await newUser.save();
-        res.status(201).json({ message: 'User registered successfully', user: { username, email } });
+        const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        res.status(201).json({ message: 'User registered', token, user: { username, email, id: newUser._id } });
     } catch (err) {
-        res.status(500).json({ message: 'Internal server error' });
+        res.status(500).json({ message: err.message });
     }
 };
 
-exports.login = async (req, res) => {
+exports.login = [
+  body('email').isEmail().normalizeEmail().withMessage('Valid email required'),
+  body('password').notEmpty().withMessage('Password required')
+], async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+    }
     try {
         const { email, password } = req.body;
-        if (!email || !password) {
-            return res.status(400).json({ message: 'Email and password required' });
-        }
         const user = await userModel.findOne({ email });
         if (!user) {
             return res.status(401).json({ message: 'Invalid credentials' });
@@ -35,9 +47,10 @@ exports.login = async (req, res) => {
         if (!isMatch) {
             return res.status(401).json({ message: 'Invalid credentials' });
         }
-        res.json({ message: 'Login successful', user: { username: user.username, email: user.email } });
+        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        res.json({ message: 'Login successful', token, user: { id: user._id, username: user.username, email } });
     } catch (err) {
-        res.status(500).json({ message: 'Internal server error' });
+        res.status(500).json({ message: err.message });
     }
 };
 

@@ -1,35 +1,44 @@
-# Banking Backend (Node.js + Express + MongoDB) - ✅ FULLY FIXED
+# Production Banking Backend ✅
 
-## 🚀 Quick Start (Atlas Fix)
-1. **Atlas Whitelist:** Login Atlas → Network Access → Add IP `0.0.0.0/0`
-2. **.env:** `cp .env.example .env` → Paste your full URI (with password)
+## Quick Start
+1. Atlas whitelist `0.0.0.0/0`
+2. `cp .env.example .env` → Add password/JWT_SECRET
 3. `npm install && npm run dev`
 
-**Expected:**
-```
-[nodemon] starting `node server.js`
-MongoDB connected
-Server started on http://localhost:3000
-```
+**Endpoints:**
+- `POST /api/auth/register` - `{username, email, password}` → token
+- `POST /api/auth/login` - `{email, password}` → token
+- `GET/POST/PUT/DELETE /api/notes` - JWT `Authorization: Bearer <token>`
 
-## API Tests
+**Test:**
 ```bash
-# Register
-curl -X POST http://localhost:3000/api/auth/register -H \"Content-Type: application/json\" -d '{\"username\":\"alice\",\"email\":\"alice@test.com\",\"password\":\"secure123\"}'
+# Register (JWT token returned)
+curl -X POST http://localhost:3000/api/auth/register \\
+ -H \"Content-Type: application/json\" \\
+ -d '{\"username\":\"alice\",\"email\":\"alice@test.com\",\"password\":\"secure123\"}' | jq .token
 
-# Login
-curl -X POST http://localhost:3000/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"alice@test.com\",\"password\":\"secure123\"}'
+# Login → copy token
+TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
-# Notes
-curl http://localhost:3000/notes
+# Notes GET
+curl http://localhost:3000/api/notes
+
+# POST Note
+curl -X POST http://localhost:3000/api/notes \\
+ -H \"Content-Type: application/json\" \\
+ -H \"Authorization: Bearer $TOKEN\" \\
+ -d '{\"title\":\"Bank Balance\",\"content\":\"$1000\"}'
 ```
 
-## Fixes Applied
-- ✅ Login/register full working (bcrypt secure)
-- ✅ Schema timestamps
-- ✅ Nodemon package.json fixed
-- ✅ Routes/controllers integrated
-- **DB error = Atlas whitelist only** (not code)
+**Features:**
+- JWT auth (protected routes)
+- Full validation (express-validator)
+- Security (helmet/cors/rate-limit)
+- Logging (morgan)
+- Error handling
+- Full notes CRUD (user-owned)
+- Stable deps (express@4)
 
-**Code 100% fixed & production-ready.**
+Production-ready! PR #2 merged → live.
+
 
