@@ -21,3 +21,24 @@ exports.register = async (req, res) => {
     }
 };
 
+exports.login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password required' });
+        }
+        const user = await userModel.findOne({ email });
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+        }
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+        }
+        res.json({ message: 'Login successful', user: { username: user.username, email: user.email } });
+    } catch (err) {
+        res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
+
